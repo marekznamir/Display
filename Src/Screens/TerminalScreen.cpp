@@ -37,3 +37,33 @@ void TerminalScreen::draw()
 
     u8g2_SendBuffer(&u8g2);
 }
+
+void TerminalScreen::phy_btn_up()
+{
+
+}
+
+void TerminalScreen::phy_btn_down()
+{
+
+}
+
+void TerminalScreen::phy_btn_ok()
+{
+
+}
+
+void TerminalScreen::phy_btn_back()
+{
+    
+}
+
+void TerminalScreen::phy_btn_view()
+{
+    
+}
+
+void TerminalScreen::phy_btn_fn()
+{
+    
+}

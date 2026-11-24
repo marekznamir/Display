@@ -2,10 +2,22 @@
 
 #include "Screens/IScreen.hpp"
 
-class MainScreen : IScreen<MainScreen> {
-private:
+#include "Screens/Widgets/Buttons.hpp"
 
+constexpr std::size_t SIMPLE_BUTTONS_SIZE = 3;
+
+class MainScreen : public IScreen<MainScreen> {
+private:
+    SimpleButton simple_buttons[SIMPLE_BUTTONS_SIZE];
+    std::size_t currently_selected = SIZE_MAX;
 public:
     MainScreen();
     void draw();
+
+    void phy_btn_up();
+    void phy_btn_down();
+    void phy_btn_ok();
+    void phy_btn_back();
+    void phy_btn_view();
+    void phy_btn_fn();
 };

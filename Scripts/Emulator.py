@@ -107,7 +107,7 @@ class Emulator:
         self.status = tk.StringVar(value="Ready")
 
         for row, (name, label, keys) in enumerate(BUTTONS):
-            button = getattr(self.Display.Button, name)
+            button = getattr(self.Display.PhyButton, name)
             hint = " / ".join(k.strip("<>") for k in keys)
             tk.Button(
                 panel,
@@ -125,12 +125,11 @@ class Emulator:
         self.root.protocol("WM_DELETE_WINDOW", self.root.destroy)
 
     def press(self, button, name: str):
-        self.Display.onButtonPressed(button)
+        self.Display.onButtonPressed(button, self.controller)
         self.status.set(f"Button pressed: {name}")
 
     def refresh(self):
         try:
-            self.Display.printRandomText()
             self.controller.draw()
             ppm = buffer_to_ppm(self.Display.getBuffer())
             photo = tk.PhotoImage(data=ppm, format="PPM")

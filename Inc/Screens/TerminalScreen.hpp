@@ -5,10 +5,17 @@
 
 namespace cmd = Command;
 
-class TerminalScreen : IScreen<TerminalScreen> {
+class TerminalScreen : public IScreen<TerminalScreen> {
 private:
     cmd::Terminal& terminalInstance;
 public:
     TerminalScreen(cmd::Terminal &terminal);
     void draw();
+
+    void phy_btn_up();
+    void phy_btn_down();
+    void phy_btn_ok();
+    void phy_btn_back();
+    void phy_btn_view();
+    void phy_btn_fn();
 };

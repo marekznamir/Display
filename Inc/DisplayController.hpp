@@ -1,9 +1,12 @@
 #pragma once
 
 #include <variant>
+
+#include "Screens/IScreen.hpp"
 #include "Terminal/Terminal.hpp"
 #include "Screens/TerminalScreen.hpp"
 #include "Screens/MainScreen.hpp"
+
 
 namespace cmd = Command;
 
@@ -22,4 +25,6 @@ public:
 
     template<typename screen, typename... Args>
     void setScreen(Args&&... args);
+
+    void phy_button_pressed(PhyButton phy_button);
 };
