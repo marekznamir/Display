@@ -27,7 +27,23 @@ void MainScreen::draw()
 
 void MainScreen::phy_btn_up()
 {
-
+    if(currently_selected == SIZE_MAX)
+    {
+        simple_buttons[0].select();
+        currently_selected = 0;
+    }
+    else if(currently_selected > 0 && currently_selected < SIMPLE_BUTTONS_SIZE)
+    {
+        simple_buttons[currently_selected].unselect();
+        currently_selected--;
+        simple_buttons[currently_selected].select();
+    }
+    else
+    {
+        simple_buttons[currently_selected].unselect();
+        simple_buttons[SIMPLE_BUTTONS_SIZE - 1].select();
+        currently_selected = SIMPLE_BUTTONS_SIZE - 1;
+    }
 }
 
 void MainScreen::phy_btn_down()
