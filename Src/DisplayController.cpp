@@ -9,13 +9,12 @@ u8g2_t u8g2;
 #include "Terminal/Terminal.hpp"
 namespace cmd = Command;
 cmd::Terminal terminal0;
-MainScreen main_screen;
 
 #endif
 
 DisplayController::DisplayController() 
 {
-    // Constructor implementation
+
 }
 
 DisplayController::~DisplayController()
@@ -25,7 +24,11 @@ DisplayController::~DisplayController()
 
 void DisplayController::init() 
 {
-    setScreen<MainScreen>(main_screen);
+    currentScreen = MainScreen(
+        [this]() { this->set_screen<TerminalScreen>(terminal0); },
+        [this]() { this->set_screen<TerminalScreen>(terminal0); },
+        [this]() { this->set_screen<TerminalScreen>(terminal0); }
+    );
 
     #ifdef _WIN32
         u8g2_Setup_uc1698_240x160_f(
@@ -64,9 +67,10 @@ void DisplayController::draw()
 }
 
 template<typename Screen, typename... Args>
-void DisplayController::setScreen(Args&&... args)
+void DisplayController::set_screen(Args&&... args)
 {
     currentScreen.emplace<Screen>(std::forward<Args>(args)...);
+    //currentScreen = (std::forward<Args>(args)...);
 }
 
 void DisplayController::phy_button_pressed(PhyButton phy_btn)

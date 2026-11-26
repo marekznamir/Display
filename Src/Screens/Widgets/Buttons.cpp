@@ -4,7 +4,8 @@
 
 extern u8g2_t u8g2;
 
-SimpleButton::SimpleButton(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text) : _x_offset(x_offset), _y_offset(y_offset)
+SimpleButton::SimpleButton(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text, std::function<void()> ok_btn_callback)
+ : _x_offset(x_offset), _y_offset(y_offset), _ok_btn_callback(ok_btn_callback) 
 {
     strcpy(_text, text);
 }
@@ -32,4 +33,9 @@ void SimpleButton::select()
 void SimpleButton::unselect()
 {
     _selected = false;
+}
+
+void SimpleButton::ok_btn()
+{
+    _ok_btn_callback();
 }

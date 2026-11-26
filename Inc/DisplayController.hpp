@@ -24,7 +24,7 @@ public:
     void draw();
 
     template<typename screen, typename... Args>
-    void setScreen(Args&&... args);
+    void set_screen(Args&&... args);
 
     void phy_button_pressed(PhyButton phy_button);
 };

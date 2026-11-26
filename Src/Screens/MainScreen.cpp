@@ -2,11 +2,13 @@
 
 extern u8g2_t u8g2;
 
-MainScreen::MainScreen() 
+MainScreen::MainScreen(std::function<void()> choose_track_callback,
+     std::function<void()> learn_track_callback,
+      std::function<void()> settings_callback)
 {
-    simple_buttons[0] = SimpleButton(0, 0, "Choose track");
-    simple_buttons[1] = SimpleButton(0, 40, "Learn new track");
-    simple_buttons[2] = SimpleButton(0, 80, "Settings");
+    simple_buttons[0] = SimpleButton(0, 0, "Choose track", choose_track_callback);
+    simple_buttons[1] = SimpleButton(0, 40, "Learn new track", learn_track_callback);
+    simple_buttons[2] = SimpleButton(0, 80, "Settings", settings_callback);
 }
 
 void MainScreen::draw() 
@@ -51,7 +53,7 @@ void MainScreen::phy_btn_down()
 
 void MainScreen::phy_btn_ok()
 {
-
+    simple_buttons[currently_selected].ok_btn();
 }
 
 void MainScreen::phy_btn_back()

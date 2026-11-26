@@ -11,7 +11,11 @@ private:
     SimpleButton simple_buttons[SIMPLE_BUTTONS_SIZE];
     std::size_t currently_selected = SIZE_MAX;
 public:
-    MainScreen();
+    MainScreen() = default;
+    MainScreen(std::function<void()> choose_track_callback,
+     std::function<void()> learn_track_callback,
+      std::function<void()> settings_callback);
+
     void draw();
 
     void phy_btn_up();
