@@ -1,5 +1,8 @@
 #include "DisplayController.hpp"
 #include "Callbacks.hpp"
+
+#include <functional>
+
 #include <u8g2.h>
 
 u8g2_t u8g2;
@@ -11,6 +14,13 @@ namespace cmd = Command;
 cmd::Terminal terminal0;
 
 #endif
+
+template<typename Screen, typename... Args>
+void DisplayController::set_screen(Args&&... args)
+{
+    currentScreen.emplace<Screen>(std::forward<Args>(args)...);
+}
+
 
 DisplayController::DisplayController() 
 {
@@ -24,11 +34,10 @@ DisplayController::~DisplayController()
 
 void DisplayController::init() 
 {
-    currentScreen = MainScreen(
-        [this]() { this->set_screen<TerminalScreen>(terminal0); },
-        [this]() { this->set_screen<TerminalScreen>(terminal0); },
-        [this]() { this->set_screen<TerminalScreen>(terminal0); }
-    );
+    currentScreen = MainScreen([this](ScreenId screen_id)
+    {
+        this->request_screen(screen_id);
+    });
 
     #ifdef _WIN32
         u8g2_Setup_uc1698_240x160_f(
@@ -66,11 +75,20 @@ void DisplayController::draw()
     }, currentScreen);
 }
 
-template<typename Screen, typename... Args>
-void DisplayController::set_screen(Args&&... args)
+void DisplayController::request_screen(ScreenId screen_id)
 {
-    currentScreen.emplace<Screen>(std::forward<Args>(args)...);
-    //currentScreen = (std::forward<Args>(args)...);
+    switch(screen_id)
+    {
+        case ScreenId::MAIN_SCREEN:
+            set_screen<MainScreen>([this](ScreenId screen_id)
+            {
+                this->request_screen(screen_id);
+            });
+            break;
+        case ScreenId::SETTINGS:
+            set_screen<TerminalScreen>(terminal0);
+            break;
+    }
 }
 
 void DisplayController::phy_button_pressed(PhyButton phy_btn)

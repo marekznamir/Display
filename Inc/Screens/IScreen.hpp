@@ -14,6 +14,11 @@ enum class PhyButton {
     FN
 };
 
+enum class ScreenId {
+    MAIN_SCREEN,
+    TERMINAL_SCREEN,
+    SETTINGS
+};
 
 template <typename T>
 class IScreen {

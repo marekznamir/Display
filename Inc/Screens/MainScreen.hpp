@@ -1,8 +1,9 @@
 #pragma once
 
 #include "Screens/IScreen.hpp"
-
 #include "Screens/Widgets/Buttons.hpp"
+
+#include <functional>
 
 constexpr std::size_t SIMPLE_BUTTONS_SIZE = 3;
 
@@ -10,11 +11,11 @@ class MainScreen : public IScreen<MainScreen> {
 private:
     SimpleButton simple_buttons[SIMPLE_BUTTONS_SIZE];
     std::size_t currently_selected = SIZE_MAX;
+
+    std::function<void(ScreenId)> _request_screen_callback;
 public:
     MainScreen() = default;
-    MainScreen(std::function<void()> choose_track_callback,
-     std::function<void()> learn_track_callback,
-      std::function<void()> settings_callback);
+    MainScreen(std::function<void(ScreenId)> request_screen_callback);
 
     void draw();
 

@@ -15,6 +15,9 @@ extern cmd::Terminal terminal0;
 class DisplayController {
 private:
     std::variant<MainScreen, TerminalScreen> currentScreen;
+
+    template<typename screen, typename... Args>
+    void set_screen(Args&&... args);
 public:
     DisplayController();
     ~DisplayController();
@@ -23,8 +26,7 @@ public:
 
     void draw();
 
-    template<typename screen, typename... Args>
-    void set_screen(Args&&... args);
+    void request_screen(ScreenId screen_id);
 
     void phy_button_pressed(PhyButton phy_button);
 };
