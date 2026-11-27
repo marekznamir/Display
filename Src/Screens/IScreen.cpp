@@ -2,6 +2,7 @@
 
 #include "Screens/MainScreen.hpp"
 #include "Screens/TerminalScreen.hpp"
+#include "Screens/SettingsScreen.hpp"
 
 template <typename T>
 void IScreen<T>::draw()
@@ -50,3 +51,4 @@ void IScreen<T>::phy_button_pressed(PhyButton phy_btn)
 
 template class IScreen<MainScreen>;
 template class IScreen<TerminalScreen>;
+template class IScreen<SettingsScreen>;
