@@ -1,13 +1,10 @@
 #include "Screens/Widgets/ProgressBar.hpp"
 
-#include <cstring>
-
 extern u8g2_t u8g2;
 
 SimpleProgressBar::SimpleProgressBar(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text)
- : _x_offset(x_offset), _y_offset(y_offset) 
+ : Widget(x_offset, y_offset, text)
 {
-    strcpy(_text, text);
 }
 
 void SimpleProgressBar::draw()
@@ -23,16 +20,6 @@ void SimpleProgressBar::draw()
 
     u8g2_DrawBox(&u8g2, 8 + _x_offset, 19 + _y_offset, progress_bar_val, SIMPLE_PROGRESS_BAR_INNER_HEIGHT);
     u8g2_SendBuffer(&u8g2);
-}
-
-void SimpleProgressBar::select()
-{
-    _selected = true;
-}
-
-void SimpleProgressBar::unselect()
-{
-    _selected = false;
 }
 
 void SimpleProgressBar::inc_small()
