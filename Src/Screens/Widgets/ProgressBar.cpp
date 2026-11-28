@@ -14,11 +14,18 @@ void SimpleProgressBar::draw()
     u8g2_SetFontMode(&u8g2, 1);
 
     u8g2_SetFont(&u8g2, u8g2_font_t0_12_tr);
-    u8g2_DrawStr(&u8g2, 3 + _x_offset, 12 + _y_offset, _text);
+    u8g2_DrawStr(&u8g2, 4 + _x_offset, 12 + _y_offset, _text);
 
-    u8g2_DrawFrame(&u8g2, 4 + _x_offset, 15 + _y_offset, SIMPLE_PROGRESS_BAR_OUTER_WIDTH, SIMPLE_PROGRESS_BAR_OUTER_HEIGHT);
+    u8g2_DrawFrame(&u8g2, 5 + _x_offset, 15 + _y_offset, SIMPLE_PROGRESS_BAR_OUTER_WIDTH, SIMPLE_PROGRESS_BAR_OUTER_HEIGHT);
 
-    u8g2_DrawBox(&u8g2, 8 + _x_offset, 19 + _y_offset, progress_bar_val, SIMPLE_PROGRESS_BAR_INNER_HEIGHT);
+    u8g2_DrawBox(&u8g2, 9 + _x_offset, 19 + _y_offset, progress_bar_val, SIMPLE_PROGRESS_BAR_INNER_HEIGHT);
+
+    if(_selected)
+    {
+        u8g2_SetDrawColor(&u8g2, 0);
+        u8g2_DrawBox(&u8g2, 13 + _x_offset, 23 + _y_offset, progress_bar_val - 7, SIMPLE_PROGRESS_BAR_INNER_HEIGHT - 7);
+    }
+
     u8g2_SendBuffer(&u8g2);
 }
 

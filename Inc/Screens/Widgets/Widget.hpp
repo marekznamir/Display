@@ -2,6 +2,8 @@
 
 #include "u8g2.h"
 
+#include <variant>
+
 template <typename T>
 class Widget {
 protected:
