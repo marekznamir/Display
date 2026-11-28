@@ -17,6 +17,7 @@ void TerminalScreen::draw()
     u8g2_ClearBuffer(&u8g2);
     u8g2_SetBitmapMode(&u8g2, 1);
     u8g2_SetFontMode(&u8g2, 1);
+    u8g2_SetDrawColor(&u8g2, 1);
     u8g2_SetFont(&u8g2, u8g2_font_t0_16_tr);
 
     constexpr std::size_t LINE_HEIGHT = 16; // essentialy font size

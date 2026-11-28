@@ -1,19 +1,31 @@
 #include "Screens/SettingsScreen.hpp"
 
+extern u8g2_t u8g2;
+
 SettingsScreen::SettingsScreen(std::function<void(ScreenId)> request_screen_callback) : _request_screen_callback(request_screen_callback)
 {
     widgets[0] = SimpleProgressBar(0, 0, "Brightness");
+    std::visit([](auto&& _widget){
+            _widget.select();
+        }, widgets[0]);
+
     widgets[1] = SimpleButton(0, 45, "test");
 }
 
 void SettingsScreen::draw()
 {
+    u8g2_ClearBuffer(&u8g2);
+    u8g2_SetBitmapMode(&u8g2, 1);
+    u8g2_SetFontMode(&u8g2, 1);
+
     for(auto& widget : widgets)
     {
         std::visit([](auto&& w){
             w.draw();
         }, widget);
     }
+
+    u8g2_SendBuffer(&u8g2);
 }
 
 void SettingsScreen::phy_btn_up()
