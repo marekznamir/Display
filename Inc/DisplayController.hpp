@@ -29,5 +29,5 @@ public:
 
     void request_screen(ScreenId screen_id);
 
-    void phy_button_pressed(PhyButton phy_button);
+    void phy_button_pressed(uint8_t phy_button_id);
 };

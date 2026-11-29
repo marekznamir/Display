@@ -94,7 +94,7 @@ void DisplayController::request_screen(ScreenId screen_id)
     }
 }
 
-void DisplayController::phy_button_pressed(PhyButton phy_btn)
+void DisplayController::phy_button_pressed(uint8_t phy_btn)
 {
     std::visit([phy_btn](auto&& screen){
         screen.phy_button_pressed(phy_btn);

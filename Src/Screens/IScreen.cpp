@@ -11,36 +11,36 @@ void IScreen<T>::draw()
 }
 
 template <typename T>
-void IScreen<T>::phy_button_pressed(PhyButton phy_btn)
+void IScreen<T>::phy_button_pressed(uint8_t phy_btn)
 {
     switch (phy_btn)
     {
-        case PhyButton::UP:
+        case BTN_UP:
         {
             static_cast<T*>(this)->phy_btn_up();
             break;
         }
-        case PhyButton::DOWN:
+        case BTN_DOWN:
         {
             static_cast<T*>(this)->phy_btn_down();
             break;
         }
-        case PhyButton::OK:
+        case BTN_OK:
         {
             static_cast<T*>(this)->phy_btn_ok();
             break;
         }
-        case PhyButton::BACK:
+        case BTN_BACK:
         {
             static_cast<T*>(this)->phy_btn_back();
             break;
         }
-        case PhyButton::VIEW:
+        case BTN_VIEW:
         {
             static_cast<T*>(this)->phy_btn_view();
             break;
         }
-        case PhyButton::FN:
+        case BTN_FN:
         {
             static_cast<T*>(this)->phy_btn_fn();
             break;
