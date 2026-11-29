@@ -152,7 +152,7 @@ namespace Command {
 
     template void Terminal::printf<int>(const char*, int);
     template void Terminal::printf<float>(const char*, float);
-    //template void Terminal::printf<int32_t>(const char*, int32_t);
+    template void Terminal::printf<int32_t>(const char*, int32_t);
     template void Terminal::printf<int32_t>(const char*, int32_t, int32_t);
     template void Terminal::printf<uint8_t>(const char*, uint8_t, uint8_t);
 
