@@ -30,6 +30,11 @@ SettingsScreen::~SettingsScreen()
     #endif
 }
 
+bool pressed_fn = false;
+
+constexpr uint8_t FRAMES_TO_DISPLAY_INIT = 10;
+uint8_t frames_to_display_saved = FRAMES_TO_DISPLAY_INIT;
+
 void SettingsScreen::draw()
 {
     u8g2_ClearBuffer(&u8g2);
@@ -41,6 +46,24 @@ void SettingsScreen::draw()
         std::visit([](auto&& w){
             w.draw();
         }, widget);
+    }
+
+    if(pressed_fn)
+    {
+        u8g2_DrawBox(&u8g2, 90, 59, 62, 21);
+        u8g2_SetDrawColor(&u8g2, 2);
+        u8g2_SetFont(&u8g2, u8g2_font_t0_22_tr);
+        u8g2_DrawStr(&u8g2, 93, 76, "Saved");
+
+        if(frames_to_display_saved > 0)
+        {
+            frames_to_display_saved--;
+        }
+        else 
+        {
+            pressed_fn = false;
+            frames_to_display_saved = FRAMES_TO_DISPLAY_INIT;
+        }
     }
 
     u8g2_SendBuffer(&u8g2);
@@ -140,10 +163,11 @@ void SettingsScreen::phy_btn_view()
 
 void SettingsScreen::phy_btn_fn()
 {
-    switch(currently_selected)
-    {
-        case 0: // brightness
-            std::get<SimpleProgressBar>(widgets[0]).inc_big();
-            break;
-    }
+    #ifdef STM32H7A3xx
+
+    pressed_fn = true;
+
+    save_settings();
+
+    #endif
 }
