@@ -1,15 +1,33 @@
 #include "Screens/SettingsScreen.hpp"
+#include "DisplayController.hpp"
+
+#ifdef STM32H7A3xx
+
+#include "../../../AppContext.hpp"
+#include "../../../SD_CARD/SD_CARD.h"
+
+#endif
 
 extern u8g2_t u8g2;
 
 SettingsScreen::SettingsScreen(std::function<void(ScreenId)> request_screen_callback) : _request_screen_callback(request_screen_callback)
 {
-    widgets[0] = SimpleProgressBar(0, 0, "Brightness");
-    std::visit([](auto&& _widget){
+    widgets[0] = SimpleProgressBar(0, 0, "Brightness", DeviceCfg.brightness_level);
+
+    std::visit([](auto&& _widget){ // progress bar selected from the get go
             _widget.select();
         }, widgets[0]);
 
     widgets[1] = SimpleButton(0, 45, "test");
+}
+
+SettingsScreen::~SettingsScreen()
+{
+    #ifdef STM32H7A3xx
+
+    save_settings();
+
+    #endif
 }
 
 void SettingsScreen::draw()
@@ -92,11 +110,11 @@ void SettingsScreen::phy_btn_down()
             _widget.unselect();
         }, widgets[currently_selected]);
 
+        currently_selected = 0;
+
         std::visit([](auto&& _widget){
             _widget.select();
         }, widgets[currently_selected]);
-
-        currently_selected = 0;
     }
 }
 
@@ -112,7 +130,7 @@ void SettingsScreen::phy_btn_ok()
 
 void SettingsScreen::phy_btn_back()
 {
-
+    _request_screen_callback(ScreenId::MAIN_SCREEN);
 }
 
 void SettingsScreen::phy_btn_view()

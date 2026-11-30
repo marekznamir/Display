@@ -13,10 +13,10 @@ constexpr u8g2_uint_t SIMPLE_PROGRESS_BAR_INNER_HEIGHT = SIMPLE_PROGRESS_BAR_OUT
 
 class SimpleProgressBar : public Widget<SimpleProgressBar> {
 private:
-    u8g2_uint_t progress_bar_val{};
+    u8g2_uint_t* progress_bar_val = nullptr;
 public:
     SimpleProgressBar() = default;
-    SimpleProgressBar(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text);
+    SimpleProgressBar(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text, uint16_t &value_to_change);
     void draw();
 
     void inc_small();

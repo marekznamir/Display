@@ -1,3 +1,5 @@
+#pragma once
+
 #include "Screens/IScreen.hpp"
 #include "Screens/Widgets/ProgressBar.hpp"
 #include "Screens/Widgets/Buttons.hpp"
@@ -6,6 +8,7 @@
 
 #include <cstring>
 #include <functional>
+#include <variant>
 
 using WidgetVariant = std::variant<SimpleButton, SimpleProgressBar>;
 
@@ -20,6 +23,7 @@ private:
 public:
     SettingsScreen() = default;
     SettingsScreen(std::function<void(ScreenId)> request_screen_callback);
+    ~SettingsScreen();
 
     void draw();
 
