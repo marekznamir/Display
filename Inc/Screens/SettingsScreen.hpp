@@ -12,7 +12,7 @@
 
 using WidgetVariant = std::variant<SimpleButton, SimpleProgressBar>;
 
-constexpr std::size_t SETTINGS_WIDGETS_SIZE = 2;
+constexpr std::size_t SETTINGS_WIDGETS_SIZE = 1;
 
 class SettingsScreen : public IScreen<SettingsScreen> {
 private:
