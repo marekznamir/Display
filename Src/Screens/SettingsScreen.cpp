@@ -17,8 +17,6 @@ SettingsScreen::SettingsScreen(std::function<void(ScreenId)> request_screen_call
     std::visit([](auto&& _widget){ // progress bar selected from the get go
             _widget.select();
         }, widgets[0]);
-
-    widgets[1] = SimpleButton(0, 45, "test");
 }
 
 SettingsScreen::~SettingsScreen()
