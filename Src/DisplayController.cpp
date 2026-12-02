@@ -1,6 +1,6 @@
 #include "DisplayController.hpp"
 #include "Callbacks.hpp"
-
+#include "DisplayContext.hpp"
 #include <functional>
 
 #include <u8g2.h>
@@ -14,6 +14,8 @@ namespace cmd = Command;
 cmd::Terminal terminal0;
 
 #endif
+
+DisplayCfg_t DisplayCfg;
 
 template<typename Screen, typename... Args>
 void DisplayController::set_screen(Args&&... args)
@@ -38,6 +40,8 @@ void DisplayController::init()
     {
         this->request_screen(screen_id);
     });
+
+    display_cfg_init();
 
     #ifdef _WIN32
         u8g2_Setup_uc1698_240x160_f(
