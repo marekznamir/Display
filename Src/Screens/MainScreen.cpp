@@ -73,7 +73,7 @@ void MainScreen::phy_btn_ok()
             _request_screen_callback(ScreenId::SETTINGS);
             break;
         case 1:
-            _request_screen_callback(ScreenId::SETTINGS);
+            _request_screen_callback(ScreenId::LEARNING);
             break;
         case 2:
             _request_screen_callback(ScreenId::SETTINGS);

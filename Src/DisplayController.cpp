@@ -17,6 +17,11 @@ cmd::Terminal terminal0;
 
 DisplayCfg_t DisplayCfg;
 
+// temp solution:
+Point ref_cords_buf[MAX_CORDS_SIZE];
+Cords ref_cords{ 0, ref_cords_buf };
+// temp solution end
+
 template<typename Screen, typename... Args>
 void DisplayController::set_screen(Args&&... args)
 {
@@ -95,6 +100,12 @@ void DisplayController::request_screen(ScreenId screen_id)
                 this->request_screen(screen_id);
             });
             break;
+        case ScreenId::LEARNING:
+        set_screen<LearningScreen>([this](ScreenId screen_id)
+        {
+            this->request_screen(screen_id);
+        });
+        break;
     }
 }
 
@@ -103,4 +114,9 @@ void DisplayController::phy_button_pressed(uint8_t phy_btn)
     std::visit([phy_btn](auto&& screen){
         screen.phy_button_pressed(phy_btn);
     }, currentScreen);
+}
+
+void DisplayController::process_data()
+{
+
 }

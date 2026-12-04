@@ -5,6 +5,7 @@ Usage:
 """
 import sys
 import os
+import time
 import argparse
 import tkinter as tk
 
@@ -35,6 +36,17 @@ def parse_args():
     )
     parser.add_argument("--scale", type=int, default=3, help="Pixel scale factor (default: 3)")
     parser.add_argument("--fps", type=int, default=30, help="Refresh rate (default: 30)")
+    parser.add_argument(
+        "--data-interval-ms",
+        type=float,
+        default=10.0,
+        help="Point feed interval in ms; 10 ms = 100 Hz (10x faster than 10 Hz). 0 disables (default: 10)",
+    )
+    parser.add_argument(
+        "--no-loop",
+        action="store_true",
+        help="Stop feeding points when reaching the end of the stream",
+    )
     args = parser.parse_args()
 
     for pydDir in args.pydDirs:
@@ -53,6 +65,8 @@ def parse_args():
         parser.error("--scale must be >= 1")
     if args.fps < 1:
         parser.error("--fps must be >= 1")
+    if args.data_interval_ms < 0:
+        parser.error("--data-interval-ms must be >= 0")
     return args
 
 
@@ -74,10 +88,24 @@ def buffer_to_ppm(buf: bytes) -> bytes:
 
 
 class Emulator:
-    def __init__(self, display_module, scale: int, fps: int):
+    def __init__(
+        self,
+        display_module,
+        scale: int,
+        fps: int,
+        data_interval_ms: float = 10.0,
+        data_loop: bool = True,
+    ):
         self.Display = display_module
         self.scale = scale
         self.interval_ms = max(1, 1000 // fps)
+        self.data_interval_ms = data_interval_ms
+        self.data_loop = data_loop
+        self.data_running = data_interval_ms > 0
+        self._feed_after_id = None
+        self._feed_start = time.perf_counter()
+        self._next_feed_ms = 0.0
+        self.total_points = self.Display.getLoadedPointsCount()
 
         self.controller = self.Display.DisplayController()
         self.controller.init()
@@ -105,6 +133,13 @@ class Emulator:
         panel.grid(row=0, column=1, padx=(0, 12), pady=12, sticky="ns")
 
         self.status = tk.StringVar(value="Ready")
+        self.data_status = tk.StringVar(
+            value=(
+                f"ref_cords: 0/{self.total_points}"
+                if self.data_running
+                else "Point feed: disabled"
+            )
+        )
 
         for row, (name, label, keys) in enumerate(BUTTONS):
             button = getattr(self.Display.PhyButton, name)
@@ -118,15 +153,94 @@ class Emulator:
             for key in keys:
                 self.root.bind(key, lambda _e, b=button, n=name: self.press(b, n))
 
+        feed_row = len(BUTTONS)
+        self.toggle_feed_btn = tk.Button(
+            panel,
+            text="Pause feed\n(p)" if self.data_running else "Resume feed\n(p)",
+            width=12,
+            command=self.toggle_data_feed,
+        )
+        self.toggle_feed_btn.grid(row=feed_row, column=0, pady=(12, 4), sticky="ew")
+        tk.Button(
+            panel,
+            text="Reset feed\n(r)",
+            width=12,
+            command=self.reset_data_feed,
+        ).grid(row=feed_row + 1, column=0, pady=4, sticky="ew")
+        self.root.bind("p", lambda _e: self.toggle_data_feed())
+        self.root.bind("r", lambda _e: self.reset_data_feed())
+
         tk.Label(
             self.root, textvariable=self.status, anchor="w", bg="#2b2b2b", fg="#cccccc"
-        ).grid(row=1, column=0, columnspan=2, sticky="ew", padx=12, pady=(0, 8))
+        ).grid(row=1, column=0, columnspan=2, sticky="ew", padx=12, pady=(0, 2))
+        tk.Label(
+            self.root, textvariable=self.data_status, anchor="w", bg="#2b2b2b", fg="#9cdcfe"
+        ).grid(row=2, column=0, columnspan=2, sticky="ew", padx=12, pady=(0, 8))
 
         self.root.protocol("WM_DELETE_WINDOW", self.root.destroy)
 
     def press(self, button, name: str):
         self.Display.onButtonPressed(button, self.controller)
         self.status.set(f"Button pressed: {name}")
+
+    def toggle_data_feed(self):
+        if self.data_interval_ms <= 0:
+            self.data_status.set("Point feed: disabled (--data-interval-ms 0)")
+            return
+        self.data_running = not self.data_running
+        if self.data_running:
+            self.toggle_feed_btn.configure(text="Pause feed\n(p)")
+            self._feed_start = time.perf_counter()
+            self._next_feed_ms = 0.0
+            if self._feed_after_id is None:
+                self.feed_data()
+        else:
+            self.toggle_feed_btn.configure(text="Resume feed\n(p)")
+            if self._feed_after_id is not None:
+                self.root.after_cancel(self._feed_after_id)
+                self._feed_after_id = None
+
+    def reset_data_feed(self):
+        self.Display.resetPoints()
+        self._feed_start = time.perf_counter()
+        self._next_feed_ms = 0.0
+        self.data_status.set(f"ref_cords: 0/{self.total_points} (reset)")
+
+    def feed_data(self):
+        self._feed_after_id = None
+        if not self.data_running or self.data_interval_ms <= 0:
+            return
+        try:
+            elapsed_ms = (time.perf_counter() - self._feed_start) * 1000.0
+            if elapsed_ms - self._next_feed_ms > 200.0:
+                self._next_feed_ms = elapsed_ms
+
+            last_pt = None
+            steps = 0
+            while self._next_feed_ms <= elapsed_ms and steps < 20:
+                pt = self.Display.feedNextPoint(self.controller, self.data_loop)
+                self._next_feed_ms += self.data_interval_ms
+                steps += 1
+                if pt is None:
+                    self.data_running = False
+                    self.toggle_feed_btn.configure(text="Resume feed\n(p)")
+                    self.data_status.set(
+                        f"ref_cords: {self.Display.getRefCordsSize()}/{self.total_points} (ended)"
+                    )
+                    return
+                last_pt = pt
+
+            if last_pt is not None:
+                self.data_status.set(
+                    f"ref_cords: {self.Display.getRefCordsSize()}/{self.total_points} | "
+                    f"x={last_pt.x}, y={last_pt.y}, t={last_pt.t} ms"
+                )
+        except Exception as exc:
+            self.status.set(f"Error: {exc}")
+            raise
+
+        remaining_ms = max(1, int(self._next_feed_ms - (time.perf_counter() - self._feed_start) * 1000.0))
+        self._feed_after_id = self.root.after(remaining_ms, self.feed_data)
 
     def refresh(self):
         try:
@@ -144,6 +258,10 @@ class Emulator:
 
     def run(self):
         self.refresh()
+        if self.data_running:
+            self._feed_start = time.perf_counter()
+            self._next_feed_ms = 0.0
+            self.feed_data()
         self.root.mainloop()
 
 
@@ -154,7 +272,13 @@ def main():
     except ImportError as exc:
         sys.exit(f"Failed to import Display module: {exc}")
 
-    Emulator(Display, args.scale, args.fps).run()
+    Emulator(
+        Display,
+        args.scale,
+        args.fps,
+        data_interval_ms=args.data_interval_ms,
+        data_loop=not args.no_loop,
+    ).run()
 
 
 if __name__ == "__main__":

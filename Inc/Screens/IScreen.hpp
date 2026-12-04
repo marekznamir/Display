@@ -16,7 +16,8 @@ constexpr std::size_t SCREEN_H = 160;
 enum class ScreenId {
     MAIN_SCREEN,
     TERMINAL_SCREEN,
-    SETTINGS
+    SETTINGS,
+    LEARNING
 };
 
 template <typename T>

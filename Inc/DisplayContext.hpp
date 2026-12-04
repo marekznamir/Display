@@ -29,3 +29,35 @@ static void request_settings_save()
 {
     DisplayCfg._request_save_settings_callback();
 }
+
+// temp solution
+
+struct Point {
+    int32_t x;
+    int32_t y;
+    uint32_t t;
+    int32_t headMot;
+
+    Point() = default;
+    Point(int32_t _x, int32_t _y, uint32_t _t, int32_t _headMot = 0)
+        : x(_x), y(_y), t(_t), headMot(_headMot) {}
+};
+
+constexpr std::size_t MAX_CORDS_SIZE = 43200;
+
+struct Cords {
+    std::size_t size{};
+    Point* data = nullptr;
+
+    void push_back(const Point& point)
+    {
+        if (data != nullptr && size < MAX_CORDS_SIZE)
+        {
+            data[size] = point;
+            size++;
+        }
+    }
+};
+
+extern Point ref_cords_buf[MAX_CORDS_SIZE];
+extern Cords ref_cords;
