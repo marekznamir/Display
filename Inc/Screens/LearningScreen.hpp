@@ -1,10 +1,22 @@
-#include "Screens\IScreen.hpp"
+#pragma once
 
+#include "Screens/IScreen.hpp"
+
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 
 class LearningScreen : public IScreen<LearningScreen> {
 private:
     std::function<void(ScreenId)> _request_screen_callback;
+    std::size_t _cached_size = 0;
+    int32_t _min_x = 0;
+    int32_t _max_x = 0;
+    int32_t _min_y = 0;
+    int32_t _max_y = 0;
+
+    void update_bounds();
+
 public:
     LearningScreen() = default;
     LearningScreen(std::function<void(ScreenId)> request_screen_callback);
