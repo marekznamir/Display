@@ -7,6 +7,7 @@
 #include "Screens/TerminalScreen.hpp"
 #include "Screens/MainScreen.hpp"
 #include "Screens/SettingsScreen.hpp"
+#include "Screens/LearningScreen.hpp"
 
 
 namespace cmd = Command;
@@ -15,7 +16,7 @@ extern cmd::Terminal terminal0;
 
 class DisplayController {
 private:
-    std::variant<MainScreen, TerminalScreen, SettingsScreen> currentScreen;
+    std::variant<MainScreen, TerminalScreen, SettingsScreen, LearningScreen> currentScreen;
 
     template<typename screen, typename... Args>
     void set_screen(Args&&... args);
