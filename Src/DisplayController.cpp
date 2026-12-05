@@ -16,11 +16,7 @@ cmd::Terminal terminal0;
 #endif
 
 DisplayCfg_t DisplayCfg;
-
-// temp solution:
-Point ref_cords_buf[MAX_CORDS_SIZE];
-Cords ref_cords{ 0, ref_cords_buf };
-// temp solution end
+DisplayCords display_cords;
 
 template<typename Screen, typename... Args>
 void DisplayController::set_screen(Args&&... args)

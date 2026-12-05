@@ -80,29 +80,37 @@ LearningScreen::LearningScreen(std::function<void(ScreenId)> request_screen_call
 
 void LearningScreen::update_bounds()
 {
-    if (ref_cords.data == nullptr || ref_cords.size == 0)
+    if (display_cords.get_size == nullptr || display_cords.get_point == nullptr)
     {
         _cached_size = 0;
         return;
     }
 
-    if (ref_cords.size < _cached_size || _cached_size == 0)
+    const std::size_t size = display_cords.get_size();
+    if (size == 0)
     {
-        _min_x = _max_x = ref_cords.data[0].x;
-        _min_y = _max_y = ref_cords.data[0].y;
+        _cached_size = 0;
+        return;
+    }
+
+    if (size < _cached_size || _cached_size == 0)
+    {
+        const DisplayPoint p0 = display_cords.get_point(0);
+        _min_x = _max_x = p0.x;
+        _min_y = _max_y = p0.y;
         _cached_size = 1;
     }
 
-    for (std::size_t i = _cached_size; i < ref_cords.size; ++i)
+    for (std::size_t i = _cached_size; i < size; ++i)
     {
-        const Point& p = ref_cords.data[i];
+        const DisplayPoint p = display_cords.get_point(i);
         _min_x = std::min(_min_x, p.x);
         _max_x = std::max(_max_x, p.x);
         _min_y = std::min(_min_y, p.y);
         _max_y = std::max(_max_y, p.y);
     }
 
-    _cached_size = ref_cords.size;
+    _cached_size = size;
 }
 
 void LearningScreen::draw()
@@ -114,7 +122,12 @@ void LearningScreen::draw()
 
     update_bounds();
 
-    if (ref_cords.data == nullptr || ref_cords.size == 0)
+    const std::size_t size =
+        (display_cords.get_size != nullptr && display_cords.get_point != nullptr)
+            ? display_cords.get_size()
+            : 0;
+
+    if (size == 0)
     {
         u8g2_SetFont(&u8g2, u8g2_font_6x12_tr);
         u8g2_DrawStr(&u8g2, 57, 84, "Waiting for points...");
@@ -124,17 +137,19 @@ void LearningScreen::draw()
 
     const ViewportTransform view = make_fit_transform(_min_x, _max_x, _min_y, _max_y);
 
-    int prev_sx = view.to_screen_x(ref_cords.data[0].x);
-    int prev_sy = view.to_screen_y(ref_cords.data[0].y);
+    const DisplayPoint first = display_cords.get_point(0);
+    int prev_sx = view.to_screen_x(first.x);
+    int prev_sy = view.to_screen_y(first.y);
     const int start_sx = prev_sx;
     const int start_sy = prev_sy;
 
     u8g2_DrawPixel(&u8g2, static_cast<u8g2_uint_t>(prev_sx), static_cast<u8g2_uint_t>(prev_sy));
 
-    for (std::size_t i = 1; i < ref_cords.size; ++i)
+    for (std::size_t i = 1; i < size; i += 10)
     {
-        const int sx = view.to_screen_x(ref_cords.data[i].x);
-        const int sy = view.to_screen_y(ref_cords.data[i].y);
+        const DisplayPoint pt = display_cords.get_point(i);
+        const int sx = view.to_screen_x(pt.x);
+        const int sy = view.to_screen_y(pt.y);
         if (sx != prev_sx || sy != prev_sy)
         {
             u8g2_DrawLine(

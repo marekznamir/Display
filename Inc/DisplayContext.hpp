@@ -1,6 +1,7 @@
 #pragma once
 
-#include <stdint.h>
+#include <cstddef>
+#include <cstdint>
 #include <functional>
 
 typedef struct {
@@ -10,54 +11,44 @@ typedef struct {
 
 extern DisplayCfg_t DisplayCfg;
 
-static void set_brightness_level(uint16_t* device_brightness_level)
-{
-    DisplayCfg.brightness_level = device_brightness_level;
-}
-
-static void set_save_settings_callback(std::function<void()> request_save_settings_callback)
-{
-    DisplayCfg._request_save_settings_callback = request_save_settings_callback;
-}
-
-static void display_cfg_init()
-{
-
-}
-
-static void request_settings_save()
-{
-    DisplayCfg._request_save_settings_callback();
-}
-
-// temp solution
-
-struct Point {
+struct DisplayPoint {
     int32_t x;
     int32_t y;
     uint32_t t;
     int32_t headMot;
-
-    Point() = default;
-    Point(int32_t _x, int32_t _y, uint32_t _t, int32_t _headMot = 0)
-        : x(_x), y(_y), t(_t), headMot(_headMot) {}
 };
 
-constexpr std::size_t MAX_CORDS_SIZE = 43200;
-
-struct Cords {
-    std::size_t size{};
-    Point* data = nullptr;
-
-    void push_back(const Point& point)
-    {
-        if (data != nullptr && size < MAX_CORDS_SIZE)
-        {
-            data[size] = point;
-            size++;
-        }
-    }
+struct DisplayCords {
+    std::size_t (*get_size)() = nullptr;
+    DisplayPoint (*get_point)(std::size_t idx) = nullptr;
 };
 
-extern Point ref_cords_buf[MAX_CORDS_SIZE];
-extern Cords ref_cords;
+extern DisplayCords display_cords;
+
+inline void set_brightness_level(uint16_t* device_brightness_level)
+{
+    DisplayCfg.brightness_level = device_brightness_level;
+}
+
+inline void set_save_settings_callback(std::function<void()> request_save_settings_callback)
+{
+    DisplayCfg._request_save_settings_callback = request_save_settings_callback;
+}
+
+inline void display_cfg_init()
+{
+
+}
+
+inline void request_settings_save()
+{
+    DisplayCfg._request_save_settings_callback();
+}
+
+inline void set_display_cords(
+    std::size_t (*get_size)(),
+    DisplayPoint (*get_point)(std::size_t idx))
+{
+    display_cords.get_size = get_size;
+    display_cords.get_point = get_point;
+}

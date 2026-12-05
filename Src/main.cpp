@@ -27,14 +27,15 @@ extern u8g2_t u8g2;
 
 static uint16_t brightness_level = 50;
 
-static_assert(sizeof(Point) == 16, "Point must be 16 bytes");
+static_assert(sizeof(DisplayPoint) == 16, "DisplayPoint must be 16 bytes");
 
 namespace {
 
 constexpr const char* DEFAULT_POINTS_FILENAME =
     "2026-11-08_22-23-59_ks_red_bull_ring-ks_red_bull_ring_bmw_m3_e92_10hz.bin";
 
-std::vector<Point> loaded_points;
+std::vector<DisplayPoint> loaded_points;
+std::vector<DisplayPoint> stream_points;
 std::size_t current_point_idx = 0;
 bool load_attempted = false;
 bool stream_exhausted = false;
@@ -103,12 +104,12 @@ bool ensurePointsLoaded()
 
     std::error_code ec;
     const auto file_size = fs::file_size(path, ec);
-    if (ec || file_size < sizeof(Point))
+    if (ec || file_size < sizeof(DisplayPoint))
     {
         return false;
     }
 
-    const std::size_t count = static_cast<std::size_t>(file_size / sizeof(Point));
+    const std::size_t count = static_cast<std::size_t>(file_size / sizeof(DisplayPoint));
     std::ifstream file(path, std::ifstream::binary);
     if (!file)
     {
@@ -117,7 +118,7 @@ bool ensurePointsLoaded()
 
     loaded_points.resize(count);
     file.read(reinterpret_cast<char*>(loaded_points.data()),
-              static_cast<std::streamsize>(count * sizeof(Point)));
+              static_cast<std::streamsize>(count * sizeof(DisplayPoint)));
     if (!file)
     {
         loaded_points.clear();
@@ -129,27 +130,19 @@ bool ensurePointsLoaded()
     return !loaded_points.empty();
 }
 
-void onPointFed(const Point& point, Cords& learning_cords, DisplayController& display_controller_instance)
-{
-    (void)point;
-    (void)learning_cords;
-    (void)display_controller_instance;
-    // TODO: Forward point / ref_cords to Display / LearningScreen when drawing is implemented.
-}
-
 } // namespace
 
-std::optional<Point> feedNextPoint(DisplayController& display_controller_instance, bool loop = true)
+std::optional<DisplayPoint> feedNextPoint(DisplayController& display_controller_instance, bool loop = true)
 {
+    (void)display_controller_instance;
+
     if (!ensurePointsLoaded() || stream_exhausted)
     {
         return std::nullopt;
     }
 
-    const Point pt = loaded_points[current_point_idx];
-    ref_cords.push_back(pt);
-
-    onPointFed(pt, ref_cords, display_controller_instance);
+    const DisplayPoint pt = loaded_points[current_point_idx];
+    stream_points.push_back(pt);
 
     current_point_idx++;
     if (current_point_idx >= loaded_points.size())
@@ -157,7 +150,7 @@ std::optional<Point> feedNextPoint(DisplayController& display_controller_instanc
         if (loop)
         {
             current_point_idx = 0;
-            ref_cords.size = 0;
+            stream_points.clear();
         }
         else
         {
@@ -175,7 +168,7 @@ void resetPoints()
         return;
     }
     current_point_idx = 0;
-    ref_cords.size = 0;
+    stream_points.clear();
     stream_exhausted = false;
 }
 
@@ -185,17 +178,15 @@ std::size_t loadAllToRefCords()
     {
         return 0;
     }
-    const std::size_t count = std::min(loaded_points.size(), MAX_CORDS_SIZE);
-    std::copy_n(loaded_points.data(), count, ref_cords_buf);
-    ref_cords.size = count;
+    stream_points = loaded_points;
     current_point_idx = 0;
     stream_exhausted = false;
-    return ref_cords.size;
+    return stream_points.size();
 }
 
 std::size_t getRefCordsSize()
 {
-    return ref_cords.size;
+    return stream_points.size();
 }
 
 std::size_t getLoadedPointsCount()
@@ -232,18 +223,24 @@ PYBIND11_MODULE(Display, m, py::mod_gil_not_used()) {
     m.doc() = "Display module";
 
     set_brightness_level(&brightness_level);
+    set_display_cords(
+        []() -> std::size_t { return stream_points.size(); },
+        [](std::size_t idx) -> DisplayPoint { return stream_points[idx]; }
+    );
     ensurePointsLoaded();
 
     m.def("getBuffer", &getBuffer, py::return_value_policy::reference, "A function that returns the buffer pointer");
 
-    py::class_<Point>(m, "Point")
+    py::class_<DisplayPoint>(m, "Point")
         .def(py::init<>())
-        .def(py::init<int32_t, int32_t, uint32_t, int32_t>(),
+        .def(py::init([](int32_t x, int32_t y, uint32_t t, int32_t headMot) {
+                 return DisplayPoint{x, y, t, headMot};
+             }),
              py::arg("x"), py::arg("y"), py::arg("t"), py::arg("headMot") = 0)
-        .def_readwrite("x", &Point::x)
-        .def_readwrite("y", &Point::y)
-        .def_readwrite("t", &Point::t)
-        .def_readwrite("headMot", &Point::headMot);
+        .def_readwrite("x", &DisplayPoint::x)
+        .def_readwrite("y", &DisplayPoint::y)
+        .def_readwrite("t", &DisplayPoint::t)
+        .def_readwrite("headMot", &DisplayPoint::headMot);
 
     py::enum_<PhyButton>(m, "PhyButton")
         .value("UP", PhyButton::UP)
