@@ -187,7 +187,7 @@ void LearningScreen::phy_btn_back()
 {
     if (_request_screen_callback)
     {
-        _request_screen_callback(ScreenId::MAIN_SCREEN);
+        _request_screen_callback(MAIN_SCREEN);
     }
 }
 

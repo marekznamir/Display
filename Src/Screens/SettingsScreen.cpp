@@ -142,7 +142,7 @@ void SettingsScreen::phy_btn_ok()
 
 void SettingsScreen::phy_btn_back()
 {
-    _request_screen_callback(ScreenId::MAIN_SCREEN);
+    _request_screen_callback(MAIN_SCREEN);
 }
 
 void SettingsScreen::phy_btn_view()

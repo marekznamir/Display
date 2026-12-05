@@ -15,12 +15,12 @@ constexpr uint8_t BTN_FN = 5;
 constexpr std::size_t SCREEN_W = 240;
 constexpr std::size_t SCREEN_H = 160;
 
-enum class ScreenId {
-    MAIN_SCREEN,
-    TERMINAL_SCREEN,
-    SETTINGS,
-    LEARNING
-};
+using ScreenId = uint8_t;
+
+constexpr uint8_t MAIN_SCREEN = 0x00;
+constexpr uint8_t TERMINAL_SCREEN = 0x01;
+constexpr uint8_t SETTINGS_SCREEN = 0x02;
+constexpr uint8_t LEARNING_SCREEN = 0x03;
 
 template <typename T>
 class IScreen {

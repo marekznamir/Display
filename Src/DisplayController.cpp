@@ -89,19 +89,19 @@ void DisplayController::request_screen(ScreenId screen_id)
 {
     switch(screen_id)
     {
-        case ScreenId::MAIN_SCREEN:
+        case MAIN_SCREEN:
             set_screen<MainScreen>([this](ScreenId screen_id)
             {
                 this->request_screen(screen_id);
             });
             break;
-        case ScreenId::SETTINGS:
+        case SETTINGS_SCREEN:
             set_screen<SettingsScreen>([this](ScreenId screen_id)
             {
                 this->request_screen(screen_id);
             });
             break;
-        case ScreenId::LEARNING:
+        case LEARNING_SCREEN:
         set_screen<LearningScreen>([this](ScreenId screen_id)
         {
             this->request_screen(screen_id);
