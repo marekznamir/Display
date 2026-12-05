@@ -1,5 +1,7 @@
 #include "Screens/Widgets/Buttons.hpp"
 
+namespace Display {
+
 extern u8g2_t u8g2;
 
 SimpleButton::SimpleButton(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text)
@@ -22,4 +24,6 @@ void SimpleButton::draw()
 
     u8g2_DrawStr(&u8g2, 14 + _x_offset, 24 + _y_offset, _text);
     u8g2_SetDrawColor(&u8g2, 1);
+}
+
 }

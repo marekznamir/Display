@@ -4,6 +4,8 @@
 
 #include <variant>
 
+namespace Display {
+
 template <typename T>
 class Widget {
 protected:
@@ -18,3 +20,5 @@ public:
     void select();
     void unselect();
 };
+
+}

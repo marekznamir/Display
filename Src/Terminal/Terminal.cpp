@@ -6,6 +6,7 @@
 #include <system_error>
 #include <cstdint>
 
+namespace Display {
 namespace Command {
 
     Terminal::Terminal()
@@ -162,4 +163,5 @@ namespace Command {
     {
         return { buff, newestLineIndex, lineCount };
     }
-};
+}
+}

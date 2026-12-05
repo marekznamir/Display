@@ -3,6 +3,8 @@
 #include "Screens/Widgets/Widget.hpp"
 #include "u8g2.h"
 
+namespace Display {
+
 constexpr u8g2_uint_t SIMPLE_PROGRESS_BAR_OUTER_WIDTH = 230;
 constexpr u8g2_uint_t SIMPLE_PROGRESS_BAR_OUTER_HEIGHT = 30;
 
@@ -22,3 +24,5 @@ public:
     void inc_small();
     void inc_big();
 };
+
+}

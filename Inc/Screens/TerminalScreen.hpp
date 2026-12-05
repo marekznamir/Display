@@ -3,6 +3,8 @@
 #include "Screens/IScreen.hpp"
 #include "Terminal/Terminal.hpp"
 
+namespace Display {
+
 namespace cmd = Command;
 
 class TerminalScreen : public IScreen<TerminalScreen> {
@@ -19,3 +21,5 @@ public:
     void phy_btn_view();
     void phy_btn_fn();
 };
+
+}

@@ -1,5 +1,7 @@
 #include "Screens/Widgets/ProgressBar.hpp"
 
+namespace Display {
+
 extern u8g2_t u8g2;
 
 SimpleProgressBar::SimpleProgressBar(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text, uint16_t& value_to_change)
@@ -44,4 +46,6 @@ void SimpleProgressBar::inc_big()
     {
         *progress_bar_val = 0;
     }
+}
+
 }

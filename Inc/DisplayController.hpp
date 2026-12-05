@@ -9,6 +9,7 @@
 #include "Screens/SettingsScreen.hpp"
 #include "Screens/LearningScreen.hpp"
 
+namespace Display {
 
 namespace cmd = Command;
 
@@ -34,3 +35,5 @@ public:
 
     void process_data();
 };
+
+}

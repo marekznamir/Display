@@ -5,6 +5,8 @@
 #include "Screens/SettingsScreen.hpp"
 #include "Screens/LearningScreen.hpp"
 
+namespace Display {
+
 template <typename T>
 void IScreen<T>::draw()
 {
@@ -54,3 +56,5 @@ template class IScreen<MainScreen>;
 template class IScreen<TerminalScreen>;
 template class IScreen<SettingsScreen>;
 template class IScreen<LearningScreen>;
+
+}

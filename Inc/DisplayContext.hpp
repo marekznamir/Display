@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <functional>
 
+namespace Display {
+
 typedef struct {
     uint16_t* brightness_level = nullptr;
     std::function<void()> _request_save_settings_callback = [](){}; // empty fun for _WIN32
@@ -51,4 +53,6 @@ inline void set_display_cords(
 {
     display_cords.get_size = get_size;
     display_cords.get_point = get_point;
+}
+
 }

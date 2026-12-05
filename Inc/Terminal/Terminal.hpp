@@ -6,6 +6,7 @@
 #include <string>
 #include <tuple>
 
+namespace Display {
 namespace Command {
 
     constexpr std::size_t BUFF_SIZE = 32;    
@@ -29,4 +30,5 @@ namespace Command {
 
         const std::tuple<const char(*)[LINE_LEN], std::size_t, std::size_t> data();
     };
+}
 }

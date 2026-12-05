@@ -1,5 +1,7 @@
 #include "Screens/MainScreen.hpp"
 
+namespace Display {
+
 extern u8g2_t u8g2;
 
 MainScreen::MainScreen(std::function<void(ScreenId)> request_screen_callback) : _request_screen_callback(request_screen_callback)
@@ -94,4 +96,6 @@ void MainScreen::phy_btn_view()
 void MainScreen::phy_btn_fn()
 {
     
+}
+
 }

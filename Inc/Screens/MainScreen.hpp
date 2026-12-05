@@ -5,6 +5,8 @@
 
 #include <functional>
 
+namespace Display {
+
 constexpr std::size_t SIMPLE_BUTTONS_SIZE = 3;
 
 class MainScreen : public IScreen<MainScreen> {
@@ -26,3 +28,5 @@ public:
     void phy_btn_view();
     void phy_btn_fn();
 };
+
+}

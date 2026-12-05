@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <functional>
 
+namespace Display {
+
 class LearningScreen : public IScreen<LearningScreen> {
 private:
     std::function<void(ScreenId)> _request_screen_callback;
@@ -30,3 +32,5 @@ public:
     void phy_btn_view();
     void phy_btn_fn();
 };
+
+}

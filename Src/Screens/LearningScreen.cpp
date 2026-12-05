@@ -6,6 +6,8 @@
 #include <cstdint>
 #include <utility>
 
+namespace Display {
+
 extern u8g2_t u8g2;
 
 namespace {
@@ -195,4 +197,6 @@ void LearningScreen::phy_btn_view()
 
 void LearningScreen::phy_btn_fn()
 {
+}
+
 }

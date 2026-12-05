@@ -4,6 +4,8 @@
 
 #include "u8g2.h"
 
+namespace Display {
+
 TerminalScreen::TerminalScreen(cmd::Terminal &terminal) : terminalInstance(terminal)
 {
 }
@@ -67,4 +69,6 @@ void TerminalScreen::phy_btn_view()
 void TerminalScreen::phy_btn_fn()
 {
     
+}
+
 }

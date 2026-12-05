@@ -5,6 +5,8 @@
 
 #include <cstring>
 
+namespace Display {
+
 template <typename T>
 Widget<T>::Widget(u8g2_uint_t x_offset, u8g2_uint_t y_offset, const char* text)
  : _x_offset(x_offset), _y_offset(y_offset)
@@ -32,3 +34,5 @@ void Widget<T>::unselect()
 
 template class Widget<SimpleButton>;
 template class Widget<SimpleProgressBar>;
+
+}

@@ -23,6 +23,8 @@
 namespace py = pybind11;
 namespace fs = std::filesystem;
 
+namespace Display {
+
 extern u8g2_t u8g2;
 
 static uint16_t brightness_level = 50;
@@ -219,7 +221,10 @@ void onButtonIdPressed(uint8_t button_id, DisplayController& display_controller_
     display_controller_instance.phy_button_pressed(button_id);
 }
 
+}
+
 PYBIND11_MODULE(Display, m, py::mod_gil_not_used()) {
+    using namespace Display;
     m.doc() = "Display module";
 
     set_brightness_level(&brightness_level);

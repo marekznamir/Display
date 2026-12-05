@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 
+namespace Display {
+
 constexpr uint8_t BTN_UP = 0;
 constexpr uint8_t BTN_DOWN = 1;
 constexpr uint8_t BTN_OK = 2;
@@ -27,4 +29,6 @@ public:
     void draw();
     void phy_button_pressed(uint8_t phy_button_id);
 };
+
+}
 

@@ -10,6 +10,8 @@
 #include <functional>
 #include <variant>
 
+namespace Display {
+
 using WidgetVariant = std::variant<SimpleButton, SimpleProgressBar>;
 
 constexpr std::size_t SETTINGS_WIDGETS_SIZE = 1;
@@ -34,3 +36,5 @@ public:
     void phy_btn_view();
     void phy_btn_fn();
 };
+
+}

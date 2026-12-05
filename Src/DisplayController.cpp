@@ -5,11 +5,16 @@
 
 #include <u8g2.h>
 
+#ifdef _WIN32
+#include "Terminal/Terminal.hpp"
+#endif
+
+namespace Display {
+
 u8g2_t u8g2;
 
 #ifdef _WIN32
 
-#include "Terminal/Terminal.hpp"
 namespace cmd = Command;
 cmd::Terminal terminal0;
 
@@ -114,5 +119,7 @@ void DisplayController::phy_button_pressed(uint8_t phy_btn)
 
 void DisplayController::process_data()
 {
+
+}
 
 }

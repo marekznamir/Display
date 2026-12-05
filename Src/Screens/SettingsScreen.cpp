@@ -1,6 +1,8 @@
 #include "Screens/SettingsScreen.hpp"
 #include "DisplayContext.hpp"
 
+namespace Display {
+
 extern u8g2_t u8g2;
 
 SettingsScreen::SettingsScreen(std::function<void(ScreenId)> request_screen_callback) : _request_screen_callback(request_screen_callback)
@@ -153,4 +155,6 @@ void SettingsScreen::phy_btn_fn()
     pressed_fn = true;
 
     request_settings_save();
+}
+
 }
