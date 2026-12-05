@@ -1,4 +1,5 @@
 #include "Screens/MainScreen.hpp"
+#include "DisplayContext.hpp"
 
 namespace Display {
 
@@ -76,6 +77,7 @@ void MainScreen::phy_btn_ok()
             break;
         case 1:
             _request_screen_callback(LEARNING_SCREEN);
+            request_track_session_start();
             break;
         case 2:
             _request_screen_callback(SETTINGS_SCREEN);
