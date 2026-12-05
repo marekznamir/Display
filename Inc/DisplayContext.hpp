@@ -9,7 +9,7 @@ namespace Display {
 typedef struct {
     uint16_t* brightness_level = nullptr;
     std::function<void()> _request_save_settings_callback = [](){}; // empty fun for _WIN32
-    std::function<void()> _request_track_session_start_callback;
+    std::function<void()> _request_track_session_start_callback = [](){}; // empty fun for _WIN32
 } DisplayCfg_t;
 
 extern DisplayCfg_t DisplayCfg;

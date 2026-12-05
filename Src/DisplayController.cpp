@@ -95,6 +95,9 @@ void DisplayController::request_screen(ScreenId screen_id)
                 this->request_screen(screen_id);
             });
             break;
+        case TERMINAL_SCREEN:
+            set_screen<TerminalScreen>(terminal0);
+            break;
         case SETTINGS_SCREEN:
             set_screen<SettingsScreen>([this](ScreenId screen_id)
             {
